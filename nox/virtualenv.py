@@ -755,11 +755,23 @@ class CondaEnv(ProcessEnv):
         """Conda spec for the requested interpreter.
 
         Conda understands PEP 440 range operators (e.g. ">=3.10,<4") directly;
-        only a bare version needs "=".
+        only a bare version needs "=". An executable name or path such as
+        ``python3.12`` or ``/usr/bin/python3.12`` is not itself a version, so
+        the version is taken from the filename (``python=3.12``). A bare
+        ``python`` stays unpinned.
         """
         if not self.interpreter:
             return "python"
         spec = self.interpreter.replace(" ", "")
+        executable = os.path.basename(spec)
+        named = re.fullmatch(
+            r"python(?P<ver>\d+(?:\.\d+)*)?(?:\.exe)?",
+            executable,
+            flags=re.IGNORECASE,
+        )
+        if named:
+            version_str = named.group("ver")
+            return f"python={version_str}" if version_str else "python"
         prefix = "" if spec[0] in "<>!~=" else "="
         return f"python{prefix}{spec}"
 
