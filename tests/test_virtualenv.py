@@ -535,6 +535,15 @@ def test_conda_env_create_verbose(
         ("3.12", "python=3.12"),
         (">=3.10", "python>=3.10"),
         (">= 3.10, <4", "python>=3.10,<4"),
+        # Executable names and paths are not conda versions.
+        ("python3.12", "python=3.12"),
+        ("python3.12.1", "python=3.12.1"),
+        ("python3", "python=3"),
+        ("python", "python"),
+        ("Python3.11", "python=3.11"),
+        ("python3.12.exe", "python=3.12"),
+        ("/usr/bin/python3.11", "python=3.11"),
+        ("/usr/bin/python", "python"),
     ],
 )
 def test_condaenv_python_dep(
